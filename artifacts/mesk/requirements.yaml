@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "Smooth page transitions and micro-interactions for counters"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging Tailwind CSS classes safely"
+  "date-fns": "For elegant date and time manipulation"
+
+images:
+  - path: "artifacts/mesk/public/images/islamic-pattern.png"
+    description: "Subtle dark Islamic geometric seamless pattern with fine elegant gold and deep green lines, highly intricate, dark background, suitable for a dark mode app background opacity"
+    aspect_ratio: "9:16"
+  - path: "artifacts/mesk/public/images/quran-header.png"
+    description: "Elegant golden Arabic calligraphy of Bismillah on a dark moody green background with subtle lighting and bokeh"
+    aspect_ratio: "16:9"
+
+notes:
+  - PWA mobile-first design enforced via max-w-md layout container
+  - Relying on external public APIs for Prayer times (Aladhan) and Quran (Quran.com)
+  - Audio playback relies on EveryAyah CDN

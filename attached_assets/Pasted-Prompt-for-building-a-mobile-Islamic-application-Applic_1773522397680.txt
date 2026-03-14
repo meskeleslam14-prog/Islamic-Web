@@ -1,0 +1,140 @@
+Prompt for building a mobile Islamic application
+
+Application name
+مسك
+
+Language
+Arabic interface
+
+General design
+
+* Dark theme
+* Main color black
+* Highlight color light green instead of lemon
+* Clean modern UI
+* Islamic geometric patterns in background
+* Smooth animations
+* Fast loading
+* Mobile first design
+* Vertical scrolling between pages with slow smooth scroll
+
+Logo
+
+* Use the provided logo
+* Place it in the header
+* Replace any default logo or icon with the مسك logo
+
+Main pages
+
+Home screen
+
+* Show today prayer times using user location
+* Display times in 12 hour format with AM and PM
+* Highlight next prayer in light green
+* Play Adhan automatically when prayer time arrives
+* Send notification 10 minutes before prayer
+* Show countdown to next prayer
+* Add button to enable or disable Adhan sound
+
+Quran page
+
+* Full Quran with all surahs
+* Surahs displayed in a clean list
+* When user opens a surah show verses in correct order
+* Fix verse alignment so ayat appear next to each other correctly in Arabic reading direction
+* Use clear Quran Arabic font
+* Support scrolling through the surah smoothly
+* Audio player must follow verses correctly
+* When the reciter reads a verse highlight that verse
+* Automatically move to the next verse when recitation changes
+
+Recitation system
+
+* Allow user to choose different reciters
+* Include multiple famous reciters such as
+
+  * Mishary Alafasy
+  * Abdul Rahman Al Sudais
+  * Maher Al Muaiqly
+  * Saad Al Ghamdi
+* Add buttons
+
+  * play
+  * pause
+  * next ayah
+  * previous ayah
+* Audio must sync with verses
+
+Azkar page
+
+Morning Azkar section
+
+* List all morning azkar
+* Each zikr shows text and repetition count
+* Button to increase counter
+* Mark zikr as completed when finished
+
+Evening Azkar section
+
+* Same system as morning azkar
+* Progress indicator showing completion percentage
+
+Tasbeeh page
+
+Electronic tasbeeh counter
+
+* Large counter number in center
+* Buttons
+
+  * increase
+  * reset
+  * save count
+* Allow user to choose dhikr phrase
+* Save total count locally
+
+Hijri calendar page
+
+* Show current Hijri date automatically
+* Display Islamic events
+
+  * Ramadan
+  * Eid Al Fitr
+  * Eid Al Adha
+  * Islamic New Year
+  * Ashura
+* Monthly Hijri calendar view
+
+Navigation
+
+* Bottom navigation bar with icons
+
+Home
+Quran
+Azkar
+Tasbeeh
+Calendar
+
+Scrolling behavior
+
+* Allow switching between sections using vertical scroll
+* Smooth slow scrolling effect
+
+Technical requirements
+
+* Build as mobile application
+* Use modern UI framework suitable for mobile apps
+* Organize code cleanly
+* Support Android devices
+* Optimize audio streaming for Quran recitations
+* Save user preferences such as chosen reciter and tasbeeh counts locally
+
+Extra features
+
+* Dark mode always enabled
+* Offline Quran text access
+* Online audio recitation streaming
+* Lightweight and fast performance
+
+Goal
+
+Create a modern Islamic mobile app named مسك that provides prayer times, Quran reading and listening, azkar, tasbeeh counter, and Hijri calendar with smooth Arabic interface and accurate Quran recitation synchronization.

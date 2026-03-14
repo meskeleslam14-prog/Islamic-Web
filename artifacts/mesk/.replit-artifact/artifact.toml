@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "مسك - Mesk Islamic App"
+version = "1.0.0"
+id = "artifacts/mesk"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25769
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/mesk run dev"
+
+[services.env]
+PORT = "25769"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/mesk", "run", "build"]
+publicDir = "artifacts/mesk/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
