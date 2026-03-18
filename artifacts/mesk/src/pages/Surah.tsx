@@ -1,35 +1,44 @@
 import { useState, useRef, useEffect } from "react";
 import { useRoute, Link } from "wouter";
 import { useVerses, useChapters } from "@/hooks/use-quran";
-import { Play, Pause, ArrowRight, Settings2 } from "lucide-react";
+import { Play, Pause, SkipBack, SkipForward, ArrowRight, Settings2, ChevronUp } from "lucide-react";
 import { toArabicNumerals, cn } from "@/lib/utils";
 
 const RECITERS = [
-  { id: "Alafasy_128kbps", name: "مشاري العفاسي" },
+  { id: "Alafasy_128kbps",              name: "مشاري راشد العفاسي" },
   { id: "Abdurrahmaan_As-Sudais_192kbps", name: "عبد الرحمن السديس" },
-  { id: "MaherAlMuaiqly128kbps", name: "ماهر المعيقلي" },
-  { id: "Saad_Al-Ghamdi_128kbps", name: "سعد الغامدي" }
+  { id: "MaherAlMuaiqly128kbps",        name: "ماهر المعيقلي" },
+  { id: "Saad_Al-Ghamdi_128kbps",       name: "سعد الغامدي" },
 ];
 
 export default function Surah() {
-  const [, params] = useRoute("/quran/:id");
-  const chapterId = Number(params?.id);
-  
+  const [, params]  = useRoute("/quran/:id");
+  const chapterId   = Number(params?.id);
+
   const { data: chapters } = useChapters();
   const chapter = chapters?.find(c => c.id === chapterId);
   const { data: verses, isLoading } = useVerses(chapterId);
 
   const [currentVerseIdx, setCurrentVerseIdx] = useState<number | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [reciter, setReciter] = useState(() => localStorage.getItem("mesk-reciter") || RECITERS[0].id);
+  const [isPlaying, setIsPlaying]             = useState(false);
+  const [reciter, setReciter]                 = useState(
+    () => localStorage.getItem("mesk-reciter") || RECITERS[0].id
+  );
   const [showSettings, setShowSettings] = useState(false);
-  
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const audioRef    = useRef<HTMLAudioElement | null>(null);
+  const verseRefs   = useRef<(HTMLSpanElement | null)[]>([]);
+  const contentRef  = useRef<HTMLDivElement>(null);
+
+  /* ── helpers ──────────────────────────────────────── */
+  const getAudioUrl = (chapId: number, verseNum: number) =>
+    `https://everyayah.com/data/${reciter}/${String(chapId).padStart(3,"0")}${String(verseNum).padStart(3,"0")}.mp3`;
 
   const handleReciterChange = (id: string) => {
     setReciter(id);
     localStorage.setItem("mesk-reciter", id);
-    if (isPlaying) {
+    setShowSettings(false);
+    if (isPlaying && currentVerseIdx !== null) {
       setTimeout(() => audioRef.current?.play(), 100);
     }
   };
@@ -40,10 +49,7 @@ export default function Surah() {
   };
 
   const togglePlay = () => {
-    if (currentVerseIdx === null && verses && verses.length > 0) {
-      playVerse(0);
-      return;
-    }
+    if (currentVerseIdx === null && verses?.length) { playVerse(0); return; }
     if (isPlaying) {
       audioRef.current?.pause();
       setIsPlaying(false);
@@ -53,120 +59,272 @@ export default function Surah() {
     }
   };
 
-  const getAudioUrl = (chapId: number, verseNum: number) => {
-    const cStr = String(chapId).padStart(3, '0');
-    const vStr = String(verseNum).padStart(3, '0');
-    return `https://everyayah.com/data/${reciter}/${cStr}${vStr}.mp3`;
+  const prevVerse = () => {
+    if (currentVerseIdx !== null && currentVerseIdx > 0) playVerse(currentVerseIdx - 1);
   };
 
-  useEffect(() => {
-    if (audioRef.current && isPlaying && currentVerseIdx !== null && verses) {
-      const verseIdInChapter = currentVerseIdx + 1;
-      audioRef.current.src = getAudioUrl(chapterId, verseIdInChapter);
-      audioRef.current.play().catch(console.error);
-    }
-  }, [currentVerseIdx, reciter]);
+  const nextVerse = () => {
+    if (verses && currentVerseIdx !== null && currentVerseIdx < verses.length - 1)
+      playVerse(currentVerseIdx + 1);
+  };
 
   const handleEnded = () => {
     if (verses && currentVerseIdx !== null && currentVerseIdx < verses.length - 1) {
-      setCurrentVerseIdx(currentVerseIdx + 1);
+      setCurrentVerseIdx(prev => (prev !== null ? prev + 1 : null));
     } else {
       setIsPlaying(false);
       setCurrentVerseIdx(null);
     }
   };
 
+  /* ── load audio when verse / reciter changes ─────── */
+  useEffect(() => {
+    if (audioRef.current && currentVerseIdx !== null && verses) {
+      audioRef.current.src = getAudioUrl(chapterId, currentVerseIdx + 1);
+      if (isPlaying) audioRef.current.play().catch(console.error);
+    }
+  }, [currentVerseIdx, reciter]);
+
+  /* ── scroll active verse into view ───────────────── */
+  useEffect(() => {
+    if (currentVerseIdx !== null) {
+      verseRefs.current[currentVerseIdx]?.scrollIntoView({
+        behavior: "smooth", block: "center",
+      });
+    }
+  }, [currentVerseIdx]);
+
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-md border-b border-border p-4 flex items-center justify-between">
+    <div className="flex flex-col h-full" style={{ fontFamily: "'Amiri', serif" }}>
+
+      {/* ── Top Header ────────────────────────────────── */}
+      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between">
         <Link href="/quran" className="p-2 rounded-full hover:bg-card text-foreground transition-colors">
-          <ArrowRight size={24} />
+          <ArrowRight size={22} />
         </Link>
-        <h1 className="text-xl font-bold font-amiri text-primary">سورة {chapter?.name_arabic || "..."}</h1>
-        <button onClick={() => setShowSettings(!showSettings)} className="p-2 rounded-full hover:bg-card text-foreground transition-colors">
-          <Settings2 size={24} />
+
+        <h1 className="text-xl font-bold text-primary tracking-wide" style={{ fontFamily: "'Amiri', serif" }}>
+          سورة {chapter?.name_arabic ?? "..."}
+        </h1>
+
+        <button
+          onClick={() => setShowSettings(s => !s)}
+          className="p-2 rounded-full hover:bg-card text-foreground transition-colors"
+        >
+          {showSettings ? <ChevronUp size={22} /> : <Settings2 size={22} />}
         </button>
       </header>
 
-      {/* Settings Panel */}
+      {/* ── Reciter Settings Panel ────────────────────── */}
       {showSettings && (
-        <div className="bg-card border-b border-border p-4 space-y-4 animate-in slide-in-from-top-2">
-          <div>
-            <label className="text-sm text-muted-foreground block mb-2">اختر القارئ</label>
-            <div className="grid gap-2">
-              {RECITERS.map(r => (
-                <button
-                  key={r.id}
-                  onClick={() => handleReciterChange(r.id)}
-                  className={cn(
-                    "px-4 py-2 rounded-xl text-right transition-all",
-                    reciter === r.id ? "bg-primary text-primary-foreground font-bold" : "bg-background border border-border hover:border-primary/50"
-                  )}
-                >
-                  {r.name}
-                </button>
-              ))}
-            </div>
+        <div className="bg-card border-b border-border px-4 py-3 space-y-2 animate-in slide-in-from-top-2 z-10">
+          <p className="text-xs text-muted-foreground mb-1" style={{ fontFamily: "'Cairo', sans-serif" }}>اختر القارئ</p>
+          <div className="flex flex-col gap-2">
+            {RECITERS.map(r => (
+              <button
+                key={r.id}
+                onClick={() => handleReciterChange(r.id)}
+                style={{ fontFamily: "'Cairo', sans-serif" }}
+                className={cn(
+                  "px-4 py-2.5 rounded-xl text-right text-sm transition-all",
+                  reciter === r.id
+                    ? "bg-primary text-primary-foreground font-bold shadow-md"
+                    : "bg-background border border-border hover:border-primary/50 text-foreground"
+                )}
+              >
+                {r.name}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Verses */}
-      <div className="flex-1 overflow-y-auto p-4 pb-32 space-y-6">
-        {/* Bismillah for all except Tawbah */}
-        {chapterId !== 1 && chapterId !== 9 && (
-          <div className="text-center font-amiri text-2xl py-6 text-accent">
-            بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
-          </div>
-        )}
+      {/* ── Mushaf Content ────────────────────────────── */}
+      <div ref={contentRef} className="flex-1 overflow-y-auto pb-36 px-3 pt-4">
+        {/* Ornamental page frame */}
+        <div
+          className="relative mx-auto rounded-2xl overflow-hidden"
+          style={{
+            border: "3px solid",
+            borderColor: "rgba(74,222,128,0.35)",
+            boxShadow: "0 0 0 1px rgba(74,222,128,0.12), inset 0 0 40px rgba(0,0,0,0.4)",
+            background: "linear-gradient(160deg, hsl(0,0%,7%) 0%, hsl(0,0%,5%) 100%)",
+          }}
+        >
+          {/* Inner decorative border line */}
+          <div
+            className="absolute inset-2 rounded-xl pointer-events-none"
+            style={{ border: "1px solid rgba(74,222,128,0.18)" }}
+          />
 
-        {isLoading ? (
-          <div className="space-y-4 text-center opacity-50">جاري التحميل...</div>
-        ) : (
-          verses?.map((verse, idx) => (
-            <div 
-              key={verse.id}
-              onClick={() => playVerse(idx)}
-              className={cn(
-                "p-5 rounded-2xl cursor-pointer transition-all duration-300",
-                currentVerseIdx === idx 
-                  ? "bg-primary/10 border border-primary/30 shadow-[0_0_15px_rgba(74,222,128,0.1)]" 
-                  : "hover:bg-card border border-transparent"
-              )}
+          {/* Corner ornaments */}
+          {["top-1 right-1","top-1 left-1","bottom-1 right-1","bottom-1 left-1"].map((pos, i) => (
+            <div
+              key={i}
+              className={`absolute ${pos} w-8 h-8 pointer-events-none`}
+              style={{
+                backgroundImage: "radial-gradient(circle at center, rgba(74,222,128,0.5) 1px, transparent 1px)",
+                backgroundSize: "4px 4px",
+                opacity: 0.4,
+              }}
+            />
+          ))}
+
+          <div className="px-4 pt-6 pb-6">
+            {/* Surah Name Banner */}
+            <div
+              className="text-center mb-5 py-3 relative"
+              style={{ borderBottom: "1px solid rgba(74,222,128,0.3)", borderTop: "1px solid rgba(74,222,128,0.3)" }}
             >
-              <p className="font-amiri text-2xl leading-[2.5] text-justify text-foreground" dir="rtl">
-                {verse.text_uthmani}
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-primary/30 text-primary text-sm mx-2 font-sans relative top-1">
-                  {toArabicNumerals(idx + 1)}
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-primary/40 text-xl select-none">﴾</span>
+                <span
+                  className="text-2xl font-bold text-primary tracking-widest"
+                  style={{ fontFamily: "'Amiri', serif" }}
+                >
+                  سُورَةُ {chapter?.name_arabic ?? ""}
                 </span>
-              </p>
+                <span className="text-primary/40 text-xl select-none">﴿</span>
+              </div>
+              {chapter && (
+                <p className="text-xs text-muted-foreground mt-1" style={{ fontFamily: "'Cairo', sans-serif" }}>
+                  {chapter.revelation_place === "mecca" ? "مكية" : "مدنية"} — {toArabicNumerals(chapter.verses_count)} آية
+                </p>
+              )}
             </div>
-          ))
-        )}
+
+            {/* Bismillah */}
+            {chapterId !== 1 && chapterId !== 9 && (
+              <div
+                className="text-center text-2xl mb-5 pb-4 text-foreground/90 leading-relaxed"
+                style={{ fontFamily: "'Amiri', serif", borderBottom: "1px dotted rgba(74,222,128,0.2)" }}
+              >
+                بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+              </div>
+            )}
+
+            {/* Loading */}
+            {isLoading && (
+              <div
+                className="text-center text-muted-foreground py-12 text-lg animate-pulse"
+                style={{ fontFamily: "'Cairo', sans-serif" }}
+              >
+                جاري التحميل...
+              </div>
+            )}
+
+            {/* Continuous Mushaf Text */}
+            {!isLoading && verses && (
+              <p
+                dir="rtl"
+                className="text-right leading-[2.6] text-foreground/95"
+                style={{
+                  fontFamily: "'Amiri', serif",
+                  fontSize: "1.35rem",
+                  textAlign: "justify",
+                  wordSpacing: "0.05em",
+                }}
+              >
+                {verses.map((verse, idx) => (
+                  <span key={verse.id}>
+                    {/* Verse text */}
+                    <span
+                      ref={el => { verseRefs.current[idx] = el; }}
+                      onClick={() => playVerse(idx)}
+                      className={cn(
+                        "cursor-pointer transition-colors duration-300 rounded-sm px-0.5",
+                        currentVerseIdx === idx
+                          ? "text-primary bg-primary/10"
+                          : "hover:text-primary/80"
+                      )}
+                    >
+                      {verse.text_uthmani}
+                    </span>
+                    {/* Verse number medallion — inline, exactly like Mushaf */}
+                    {" "}
+                    <span
+                      onClick={() => playVerse(idx)}
+                      className={cn(
+                        "inline-flex items-center justify-center cursor-pointer",
+                        "font-bold transition-all duration-300 align-middle mx-0.5",
+                        currentVerseIdx === idx
+                          ? "text-primary"
+                          : "text-primary/70"
+                      )}
+                      style={{
+                        fontFamily: "'Amiri', serif",
+                        fontSize: "1.1rem",
+                        width: "1.8em",
+                        height: "1.8em",
+                        borderRadius: "50%",
+                        border: `1px solid ${currentVerseIdx === idx ? "rgba(74,222,128,0.7)" : "rgba(74,222,128,0.3)"}`,
+                        display: "inline-flex",
+                        lineHeight: 1,
+                        background: currentVerseIdx === idx ? "rgba(74,222,128,0.12)" : "transparent",
+                        boxShadow: currentVerseIdx === idx ? "0 0 8px rgba(74,222,128,0.3)" : "none",
+                        verticalAlign: "middle",
+                        position: "relative",
+                        top: "-0.05em",
+                      }}
+                    >
+                      {toArabicNumerals(idx + 1)}
+                    </span>
+                    {" "}
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom padding so last verse isn't hidden behind player */}
+        <div className="h-4" />
       </div>
 
-      {/* Audio Player Bar */}
-      <div className="fixed bottom-20 left-0 right-0 w-full max-w-md mx-auto p-4">
-        <div className="bg-card/90 backdrop-blur-xl border border-border rounded-3xl p-4 shadow-2xl flex items-center justify-between">
+      {/* ── Audio Player ──────────────────────────────── */}
+      <div className="fixed bottom-[4.5rem] inset-x-0 z-40 flex justify-center px-3">
+        <div
+          className="w-full max-w-md bg-card/95 backdrop-blur-xl border border-border rounded-2xl px-4 py-3 shadow-2xl flex items-center justify-between gap-3"
+          style={{ fontFamily: "'Cairo', sans-serif" }}
+        >
           <audio ref={audioRef} onEnded={handleEnded} />
-          
-          <div className="flex flex-col">
-            <span className="text-sm font-bold">
-              {chapter?.name_arabic || ""} 
-              {currentVerseIdx !== null ? ` - آية ${toArabicNumerals(currentVerseIdx + 1)}` : ""}
-            </span>
-            <span className="text-xs text-muted-foreground">
+
+          {/* Info */}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold truncate text-foreground">
+              {chapter?.name_arabic ?? ""}
+              {currentVerseIdx !== null
+                ? ` ∙ الآية ${toArabicNumerals(currentVerseIdx + 1)}`
+                : " ∙ اضغط للتشغيل"}
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
               {RECITERS.find(r => r.id === reciter)?.name}
-            </span>
+            </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button 
-              onClick={togglePlay}
-              className="w-14 h-14 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform"
+          {/* Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={prevVerse}
+              disabled={currentVerseIdx === null || currentVerseIdx === 0}
+              className="p-2 rounded-full hover:bg-muted disabled:opacity-30 transition-all text-foreground"
             >
-              {isPlaying ? <Pause size={24} /> : <Play size={24} className="ml-1" />}
+              <SkipForward size={18} />
+            </button>
+
+            <button
+              onClick={togglePlay}
+              className="w-12 h-12 bg-primary text-primary-foreground rounded-full flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-transform"
+            >
+              {isPlaying ? <Pause size={20} /> : <Play size={20} className="mr-[-2px]" />}
+            </button>
+
+            <button
+              onClick={nextVerse}
+              disabled={!verses || currentVerseIdx === null || currentVerseIdx >= (verses?.length ?? 0) - 1}
+              className="p-2 rounded-full hover:bg-muted disabled:opacity-30 transition-all text-foreground"
+            >
+              <SkipBack size={18} />
             </button>
           </div>
         </div>
