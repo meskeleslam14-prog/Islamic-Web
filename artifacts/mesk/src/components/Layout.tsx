@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BookOpen, Sun, Activity, Calendar } from "lucide-react";
+import { Home, BookOpen, Sun, Activity, Calendar, HandHeart } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -31,36 +31,44 @@ export function Layout({ children }: { children: ReactNode }) {
         </AnimatePresence>
       </main>
 
-      {/* Bottom Navigation */}
-      <nav className="absolute bottom-0 w-full z-50 bg-card/80 backdrop-blur-xl border-t border-border pb-safe">
-        <div className="flex justify-around items-center h-20 px-2">
-          <NavItem href="/" icon={<Home size={24} />} label="الرئيسية" active={location === "/"} />
-          <NavItem href="/quran" icon={<BookOpen size={24} />} label="القرآن" active={location.startsWith("/quran")} />
-          <NavItem href="/azkar" icon={<Sun size={24} />} label="الأذكار" active={location === "/azkar"} />
-          <NavItem href="/tasbeeh" icon={<Activity size={24} />} label="التسبيح" active={location === "/tasbeeh"} />
-          <NavItem href="/calendar" icon={<Calendar size={24} />} label="التقويم" active={location === "/calendar"} />
+      {/* Bottom Navigation — 6 items */}
+      <nav className="absolute bottom-0 w-full z-50 bg-card/90 backdrop-blur-xl border-t border-border pb-safe">
+        <div className="flex justify-around items-center h-[4.5rem] px-1">
+          <NavItem href="/"        icon={<Home size={20} />}       label="الرئيسية" active={location === "/"} />
+          <NavItem href="/quran"   icon={<BookOpen size={20} />}   label="القرآن"   active={location.startsWith("/quran")} />
+          <NavItem href="/azkar"   icon={<Sun size={20} />}        label="الأذكار"  active={location === "/azkar"} />
+          <NavItem href="/dua"     icon={<HandHeart size={20} />}  label="الأدعية"  active={location === "/dua"} />
+          <NavItem href="/tasbeeh" icon={<Activity size={20} />}   label="التسبيح"  active={location === "/tasbeeh"} />
+          <NavItem href="/calendar"icon={<Calendar size={20} />}   label="التقويم"  active={location === "/calendar"} />
         </div>
       </nav>
     </div>
   );
 }
 
-function NavItem({ href, icon, label, active }: { href: string; icon: ReactNode; label: string; active: boolean }) {
+function NavItem({
+  href, icon, label, active,
+}: {
+  href: string; icon: ReactNode; label: string; active: boolean;
+}) {
   return (
-    <Link 
-      href={href} 
+    <Link
+      href={href}
       className={cn(
-        "flex flex-col items-center justify-center w-16 h-full gap-1.5 transition-all duration-300",
+        "flex flex-col items-center justify-center flex-1 h-full gap-1 transition-all duration-300",
         active ? "text-primary" : "text-muted-foreground hover:text-foreground"
       )}
     >
       <div className={cn(
-        "transition-transform duration-300", 
-        active ? "transform -translate-y-1 drop-shadow-[0_0_8px_rgba(74,222,128,0.5)]" : ""
+        "transition-transform duration-300",
+        active ? "transform -translate-y-0.5 drop-shadow-[0_0_8px_rgba(74,222,128,0.55)]" : ""
       )}>
         {icon}
       </div>
-      <span className={cn("text-[10px] font-bold", active ? "opacity-100" : "opacity-70")}>
+      <span
+        className={cn("text-[9px] font-bold leading-none", active ? "opacity-100" : "opacity-60")}
+        style={{ fontFamily: "'Cairo', sans-serif" }}
+      >
         {label}
       </span>
     </Link>

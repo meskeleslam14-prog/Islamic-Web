@@ -12,6 +12,7 @@ import Surah from "@/pages/Surah";
 import Azkar from "@/pages/Azkar";
 import Tasbeeh from "@/pages/Tasbeeh";
 import Calendar from "@/pages/Calendar";
+import Dua from "@/pages/Dua";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -33,6 +34,7 @@ function Router() {
         <Route path="/azkar" component={Azkar} />
         <Route path="/tasbeeh" component={Tasbeeh} />
         <Route path="/calendar" component={Calendar} />
+        <Route path="/dua" component={Dua} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
