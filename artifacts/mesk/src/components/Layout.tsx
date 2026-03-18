@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BookOpen, Sun, Activity, Calendar, HandHeart } from "lucide-react";
+import { Home, BookOpen, Sun, Activity, Calendar, HandHeart, Navigation } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -10,20 +10,20 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-md min-h-screen bg-background relative shadow-2xl overflow-hidden flex flex-col">
       {/* Background Pattern */}
-      <div 
+      <div
         className="absolute inset-0 z-0 opacity-10 pointer-events-none bg-repeat mix-blend-overlay"
         style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/islamic-pattern.png)` }}
       />
-      
+
       {/* Main Content Area */}
-      <main className="flex-1 relative z-10 overflow-y-auto pb-24 scroll-smooth">
+      <main className="flex-1 relative z-10 overflow-y-auto pb-[5rem] scroll-smooth">
         <AnimatePresence mode="wait">
           <motion.div
             key={location}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
             className="min-h-full"
           >
             {children}
@@ -31,15 +31,16 @@ export function Layout({ children }: { children: ReactNode }) {
         </AnimatePresence>
       </main>
 
-      {/* Bottom Navigation — 6 items */}
-      <nav className="absolute bottom-0 w-full z-50 bg-card/90 backdrop-blur-xl border-t border-border pb-safe">
-        <div className="flex justify-around items-center h-[4.5rem] px-1">
-          <NavItem href="/"        icon={<Home size={20} />}       label="الرئيسية" active={location === "/"} />
-          <NavItem href="/quran"   icon={<BookOpen size={20} />}   label="القرآن"   active={location.startsWith("/quran")} />
-          <NavItem href="/azkar"   icon={<Sun size={20} />}        label="الأذكار"  active={location === "/azkar"} />
-          <NavItem href="/dua"     icon={<HandHeart size={20} />}  label="الأدعية"  active={location === "/dua"} />
-          <NavItem href="/tasbeeh" icon={<Activity size={20} />}   label="التسبيح"  active={location === "/tasbeeh"} />
-          <NavItem href="/calendar"icon={<Calendar size={20} />}   label="التقويم"  active={location === "/calendar"} />
+      {/* Bottom Navigation — 7 items, scrollable */}
+      <nav className="absolute bottom-0 w-full z-50 bg-card/95 backdrop-blur-xl border-t border-border">
+        <div className="flex items-center h-[4.2rem] overflow-x-auto scrollbar-none px-1 gap-0">
+          <NavItem href="/"         icon={<Home size={18} />}        label="الرئيسية" active={location === "/"} />
+          <NavItem href="/quran"    icon={<BookOpen size={18} />}    label="القرآن"   active={location.startsWith("/quran")} />
+          <NavItem href="/azkar"    icon={<Sun size={18} />}         label="الأذكار"  active={location === "/azkar"} />
+          <NavItem href="/dua"      icon={<HandHeart size={18} />}   label="الأدعية"  active={location === "/dua"} />
+          <NavItem href="/tasbeeh"  icon={<Activity size={18} />}    label="التسبيح"  active={location === "/tasbeeh"} />
+          <NavItem href="/qibla"    icon={<Navigation size={18} />}  label="القبلة"   active={location === "/qibla"} />
+          <NavItem href="/calendar" icon={<Calendar size={18} />}    label="التقويم"  active={location === "/calendar"} />
         </div>
       </nav>
     </div>
@@ -55,19 +56,22 @@ function NavItem({
     <Link
       href={href}
       className={cn(
-        "flex flex-col items-center justify-center flex-1 h-full gap-1 transition-all duration-300",
-        active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+        "flex flex-col items-center justify-center flex-1 h-full gap-0.5 min-w-0 transition-all duration-200 px-1",
+        active ? "text-primary" : "text-muted-foreground"
       )}
     >
       <div className={cn(
-        "transition-transform duration-300",
-        active ? "transform -translate-y-0.5 drop-shadow-[0_0_8px_rgba(74,222,128,0.55)]" : ""
+        "transition-transform duration-200",
+        active ? "transform -translate-y-0.5 drop-shadow-[0_0_7px_rgba(74,222,128,0.6)]" : ""
       )}>
         {icon}
       </div>
       <span
-        className={cn("text-[9px] font-bold leading-none", active ? "opacity-100" : "opacity-60")}
-        style={{ fontFamily: "'Cairo', sans-serif" }}
+        className={cn(
+          "leading-none truncate w-full text-center",
+          active ? "opacity-100 font-bold" : "opacity-55",
+        )}
+        style={{ fontFamily: "'Cairo', sans-serif", fontSize: "8.5px" }}
       >
         {label}
       </span>
