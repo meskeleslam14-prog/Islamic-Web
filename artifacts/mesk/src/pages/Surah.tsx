@@ -1,8 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { useRoute, Link } from "wouter";
 import { useVerses, useChapters } from "@/hooks/use-quran";
-import { Play, Pause, SkipBack, SkipForward, ArrowRight, Settings2, ChevronUp } from "lucide-react";
+import { Play, Pause, SkipBack, SkipForward, ArrowRight, Settings2, ChevronUp, Bookmark, BookmarkCheck } from "lucide-react";
 import { toArabicNumerals, cn } from "@/lib/utils";
+
+const LAST_READ_KEY = "mesk-last-read";
+const BOOKMARKS_KEY = "mesk-bookmarks";
+
+interface Bookmark { chapterId: number; chapterName: string; verseIdx: number; text: string; }
 
 const RECITERS = [
   { id: "Alafasy_128kbps",                  name: "مشاري راشد العفاسي" },
@@ -33,6 +38,34 @@ export default function Surah() {
     () => localStorage.getItem("mesk-reciter") || RECITERS[0].id
   );
   const [showSettings, setShowSettings] = useState(false);
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>(() => {
+    try { return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]"); } catch { return []; }
+  });
+
+  const bookmarkedIdx = new Set(bookmarks.filter(b => b.chapterId === chapterId).map(b => b.verseIdx));
+
+  const saveLastRead = (verseIdx: number) => {
+    if (!chapter) return;
+    localStorage.setItem(LAST_READ_KEY, JSON.stringify({
+      chapterId, chapterName: chapter.name_arabic, verseIdx
+    }));
+  };
+
+  const toggleBookmark = () => {
+    if (currentVerseIdx === null || !verses || !chapter) return;
+    const verse = verses[currentVerseIdx];
+    if (!verse) return;
+    const existing = bookmarks.findIndex(b => b.chapterId === chapterId && b.verseIdx === currentVerseIdx);
+    let updated: Bookmark[];
+    if (existing >= 0) {
+      updated = bookmarks.filter((_, i) => i !== existing);
+    } else {
+      updated = [{ chapterId, chapterName: chapter.name_arabic, verseIdx: currentVerseIdx, text: verse.text_uthmani.slice(0, 80) }, ...bookmarks];
+    }
+    setBookmarks(updated);
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(updated));
+    if (navigator.vibrate) navigator.vibrate(15);
+  };
 
   const audioRef    = useRef<HTMLAudioElement | null>(null);
   const verseRefs   = useRef<(HTMLSpanElement | null)[]>([]);
@@ -54,6 +87,7 @@ export default function Surah() {
   const playVerse = (idx: number) => {
     setCurrentVerseIdx(idx);
     setIsPlaying(true);
+    saveLastRead(idx);
   };
 
   const togglePlay = () => {
@@ -296,6 +330,24 @@ export default function Surah() {
           style={{ fontFamily: "'Cairo', sans-serif" }}
         >
           <audio ref={audioRef} onEnded={handleEnded} />
+
+          {/* Bookmark button */}
+          <button
+            onClick={toggleBookmark}
+            disabled={currentVerseIdx === null}
+            className={cn(
+              "p-2 rounded-full transition-all shrink-0 disabled:opacity-30",
+              currentVerseIdx !== null && bookmarkedIdx.has(currentVerseIdx)
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            title="حفظ الآية"
+          >
+            {currentVerseIdx !== null && bookmarkedIdx.has(currentVerseIdx)
+              ? <BookmarkCheck size={18} />
+              : <Bookmark size={18} />
+            }
+          </button>
 
           {/* Info */}
           <div className="flex-1 min-w-0">

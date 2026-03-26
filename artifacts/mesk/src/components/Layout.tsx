@@ -1,11 +1,11 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BookOpen, Sun, Activity, Calendar, HandHeart, Navigation, ChevronRight } from "lucide-react";
+import { Home, BookOpen, Sun, Activity, Calendar, HandHeart, Navigation, ChevronRight, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Pages that are top-level (no back button needed)
-const MAIN_NAV = new Set(["/", "/quran", "/azkar", "/dua", "/tasbeeh", "/qibla", "/calendar"]);
+const MAIN_NAV = new Set(["/", "/quran", "/azkar", "/dua", "/tasbeeh", "/qibla", "/calendar", "/asma"]);
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -65,13 +65,14 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Bottom Navigation — 7 items */}
       <nav className="absolute bottom-0 w-full z-50 bg-card/95 backdrop-blur-xl border-t border-border">
         <div className="flex items-center h-[4.2rem] overflow-x-auto scrollbar-none px-1 gap-0">
-          <NavItem href="/"         icon={<Home size={18} />}        label="الرئيسية" active={location === "/"} />
-          <NavItem href="/quran"    icon={<BookOpen size={18} />}    label="القرآن"   active={location.startsWith("/quran")} />
-          <NavItem href="/azkar"    icon={<Sun size={18} />}         label="الأذكار"  active={location === "/azkar"} />
-          <NavItem href="/dua"      icon={<HandHeart size={18} />}   label="الأدعية"  active={location === "/dua"} />
-          <NavItem href="/tasbeeh"  icon={<Activity size={18} />}    label="التسبيح"  active={location === "/tasbeeh"} />
-          <NavItem href="/qibla"    icon={<Navigation size={18} />}  label="القبلة"   active={location === "/qibla"} />
-          <NavItem href="/calendar" icon={<Calendar size={18} />}    label="التقويم"  active={location === "/calendar"} />
+          <NavItem href="/"         icon={<Home size={16} />}        label="الرئيسية" active={location === "/"} />
+          <NavItem href="/quran"    icon={<BookOpen size={16} />}    label="القرآن"   active={location.startsWith("/quran")} />
+          <NavItem href="/asma"     icon={<Sparkles size={16} />}    label="الأسماء"  active={location === "/asma"} />
+          <NavItem href="/azkar"    icon={<Sun size={16} />}         label="الأذكار"  active={location === "/azkar"} />
+          <NavItem href="/dua"      icon={<HandHeart size={16} />}   label="الأدعية"  active={location === "/dua"} />
+          <NavItem href="/tasbeeh"  icon={<Activity size={16} />}    label="التسبيح"  active={location === "/tasbeeh"} />
+          <NavItem href="/qibla"    icon={<Navigation size={16} />}  label="القبلة"   active={location === "/qibla"} />
+          <NavItem href="/calendar" icon={<Calendar size={16} />}    label="التقويم"  active={location === "/calendar"} />
         </div>
       </nav>
     </div>

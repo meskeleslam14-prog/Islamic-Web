@@ -169,8 +169,65 @@ export default function Home() {
         )}
       </div>
 
+      {/* Daily Stats */}
+      <DailyStats />
+
       {/* Daily Verse */}
       <DailyVerse />
+    </div>
+  );
+}
+
+function DailyStats() {
+  const today = new Date().toLocaleDateString("ar-SA", { day: "numeric", month: "long" });
+
+  // Today's tasbih count
+  const tasbeehHistory: { phrase: string; count: number; date: string }[] = (() => {
+    try { return JSON.parse(localStorage.getItem("mesk-tasbeeh-history") || "[]"); } catch { return []; }
+  })();
+  const todayTasbih = tasbeehHistory
+    .filter(h => h.date === today)
+    .reduce((sum, h) => sum + h.count, 0);
+
+  // Khatm progress
+  const khatmArr: number[] = (() => {
+    try { return JSON.parse(localStorage.getItem("mesk-khatm") || "[]"); } catch { return []; }
+  })();
+  const khatmPct = Math.round((khatmArr.length / 114) * 100);
+
+  // Asma counter total
+  const asmaCounters: Record<string, number> = (() => {
+    try { return JSON.parse(localStorage.getItem("mesk-asma-counters") || "{}"); } catch { return {}; }
+  })();
+  const asmaTotal = Object.values(asmaCounters).reduce((a, b) => a + b, 0);
+
+  if (todayTasbih === 0 && khatmArr.length === 0 && asmaTotal === 0) return null;
+
+  return (
+    <div className="mt-5 mb-1">
+      <p className="text-xs font-bold text-muted-foreground mb-2 flex items-center gap-1.5">
+        <span className="text-primary">📊</span> إحصائياتك اليوم
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        {todayTasbih > 0 && (
+          <div className="bg-card border border-border rounded-2xl p-3 text-center">
+            <p className="text-xl font-bold text-primary">{toArabicNumerals(todayTasbih)}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">تسبيح اليوم</p>
+          </div>
+        )}
+        {khatmArr.length > 0 && (
+          <div className="bg-card border border-border rounded-2xl p-3 text-center">
+            <p className="text-xl font-bold text-primary">{toArabicNumerals(khatmPct)}٪</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">الختمة</p>
+          </div>
+        )}
+        {asmaTotal > 0 && (
+          <div className="bg-card border border-border rounded-2xl p-3 text-center">
+            <p className="text-xl font-bold text-primary">{toArabicNumerals(asmaTotal)}</p>
+            <p className="text-[10px] text-muted-foreground mt-0.5">ذكر الأسماء</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
