@@ -5,10 +5,18 @@ import { Play, Pause, SkipBack, SkipForward, ArrowRight, Settings2, ChevronUp } 
 import { toArabicNumerals, cn } from "@/lib/utils";
 
 const RECITERS = [
-  { id: "Alafasy_128kbps",              name: "مشاري راشد العفاسي" },
-  { id: "Abdurrahmaan_As-Sudais_192kbps", name: "عبد الرحمن السديس" },
-  { id: "MaherAlMuaiqly128kbps",        name: "ماهر المعيقلي" },
-  { id: "Saad_Al-Ghamdi_128kbps",       name: "سعد الغامدي" },
+  { id: "Alafasy_128kbps",                  name: "مشاري راشد العفاسي" },
+  { id: "Abdurrahmaan_As-Sudais_192kbps",   name: "عبد الرحمن السديس" },
+  { id: "MaherAlMuaiqly128kbps",            name: "ماهر المعيقلي" },
+  { id: "Saad_Al-Ghamdi_128kbps",           name: "سعد الغامدي" },
+  { id: "Abdul_Basit_Murattal_128kbps",     name: "عبد الباسط عبد الصمد" },
+  { id: "Husary_128kbps",                   name: "محمود خليل الحصري" },
+  { id: "Minshawy_Murattal_128kbps",        name: "محمد صديق المنشاوي" },
+  { id: "AhmedAlAjami_128kbps",             name: "أحمد الأعجمي" },
+  { id: "Nasser_Alqatami_128kbps",          name: "ناصر القطامي" },
+  { id: "Ibrahim_Akhdar_128kbps",           name: "إبراهيم الأخضر" },
+  { id: "Mohammad_al_Tablaway_128kbps",     name: "محمد الطبلاوي" },
+  { id: "Khalid_Hussain_128kbps",           name: "خالد القحطاني" },
 ];
 
 export default function Surah() {

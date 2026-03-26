@@ -17,7 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const handleBack = () => window.history.back();
 
   return (
-    <div className="mx-auto w-full max-w-md min-h-screen bg-background relative shadow-2xl overflow-hidden flex flex-col">
+    <div className="mx-auto w-full max-w-md h-screen bg-background relative shadow-2xl overflow-hidden flex flex-col">
       {/* Background Pattern */}
       <div
         className="absolute inset-0 z-0 opacity-10 pointer-events-none bg-repeat mix-blend-overlay"
