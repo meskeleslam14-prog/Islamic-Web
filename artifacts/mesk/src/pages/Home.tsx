@@ -1,8 +1,42 @@
 import { useState, useEffect, useMemo } from "react";
 import { useLocation as useGeoLocation } from "@/hooks/use-location";
 import { usePrayerTimes } from "@/hooks/use-prayer-times";
-import { Volume2, VolumeX, MapPin, MapPinOff } from "lucide-react";
+import { Volume2, VolumeX, MapPin, MapPinOff, BookOpen } from "lucide-react";
 import { cn, formatTimeArabic, toArabicNumerals } from "@/lib/utils";
+
+// 30 famous Quran verses — one shown per day of month
+const DAILY_VERSES = [
+  { text: "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا", ref: "الطلاق: ٢" },
+  { text: "إِنَّ مَعَ الْعُسْرِ يُسْرًا", ref: "الشرح: ٦" },
+  { text: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ", ref: "البقرة: ١٥٢" },
+  { text: "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ", ref: "البقرة: ١٨٦" },
+  { text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", ref: "آل عمران: ١٧٣" },
+  { text: "وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ", ref: "يوسف: ٨٧" },
+  { text: "إِنَّ اللَّهَ مَعَ الصَّابِرِينَ", ref: "البقرة: ١٥٣" },
+  { text: "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي", ref: "طه: ٢٥-٢٦" },
+  { text: "وَاللَّهُ يُحِبُّ الصَّابِرِينَ", ref: "آل عمران: ١٤٦" },
+  { text: "وَقُل رَّبِّ زِدْنِي عِلْمًا", ref: "طه: ١١٤" },
+  { text: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", ref: "الشرح: ٥" },
+  { text: "وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ عَلَيْهِ تَوَكَّلْتُ", ref: "هود: ٨٨" },
+  { text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً", ref: "البقرة: ٢٠١" },
+  { text: "إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", ref: "التوبة: ١٢٠" },
+  { text: "وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ", ref: "الطلاق: ٣" },
+  { text: "يُرِيدُ اللَّهُ بِكُمُ الْيُسْرَ وَلَا يُرِيدُ بِكُمُ الْعُسْرَ", ref: "البقرة: ١٨٥" },
+  { text: "وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", ref: "هود: ١١٥" },
+  { text: "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", ref: "الرعد: ٢٨" },
+  { text: "وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ", ref: "الحديد: ٤" },
+  { text: "إِنَّ اللَّهَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", ref: "البقرة: ٢٠" },
+  { text: "رَبِّ إِنِّي لِمَا أَنزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ", ref: "القصص: ٢٤" },
+  { text: "وَاللَّهُ غَالِبٌ عَلَى أَمْرِهِ", ref: "يوسف: ٢١" },
+  { text: "سَنَشُدُّ عَضُدَكَ بِأَخِيكَ", ref: "القصص: ٣٥" },
+  { text: "وَعَسَى أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ", ref: "البقرة: ٢١٦" },
+  { text: "إِنَّ اللَّهَ لَطِيفٌ بِعِبَادِهِ", ref: "الشورى: ١٩" },
+  { text: "وَأَنَّ إِلَى رَبِّكَ الْمُنتَهَى", ref: "النجم: ٤٢" },
+  { text: "إِنَّ الْأَرْضَ لِلَّهِ يُورِثُهَا مَن يَشَاءُ مِنْ عِبَادِهِ", ref: "الأعراف: ١٢٨" },
+  { text: "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ", ref: "آل عمران: ١٣٩" },
+  { text: "إِنَّ اللَّهَ يُحِبُّ الْمُتَوَكِّلِينَ", ref: "آل عمران: ١٥٩" },
+  { text: "وَكَانَ اللَّهُ بِكُلِّ شَيْءٍ عَلِيمًا", ref: "الأحزاب: ٤٠" },
+];
 
 const PRAYERS_LIST = [
   { id: "Fajr", label: "الفجر" },
@@ -133,6 +167,34 @@ export default function Home() {
             );
           })
         )}
+      </div>
+
+      {/* Daily Verse */}
+      <DailyVerse />
+    </div>
+  );
+}
+
+function DailyVerse() {
+  const verse = DAILY_VERSES[new Date().getDate() % DAILY_VERSES.length];
+  return (
+    <div className="mt-6 mb-2 rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/8 to-transparent overflow-hidden relative">
+      {/* Decorative glow */}
+      <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
+      <div className="px-5 pt-4 pb-5 relative z-10">
+        <div className="flex items-center gap-2 mb-3">
+          <BookOpen size={14} className="text-primary shrink-0" />
+          <span className="text-xs font-bold text-primary tracking-wide">آية اليوم</span>
+        </div>
+        <p
+          className="text-xl leading-loose text-foreground text-center"
+          style={{ fontFamily: "'Amiri', serif" }}
+        >
+          {verse.text}
+        </p>
+        <p className="text-xs text-muted-foreground text-center mt-3 font-bold">
+          ﴿ {verse.ref} ﴾
+        </p>
       </div>
     </div>
   );

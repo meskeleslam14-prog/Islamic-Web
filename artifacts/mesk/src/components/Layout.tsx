@@ -4,15 +4,14 @@ import { Home, BookOpen, Sun, Activity, Calendar, HandHeart, Navigation, Chevron
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-// Pages that have their own full header (don't add the global back bar)
-const PAGES_WITH_OWN_HEADER = ["/quran/"];
+// Pages that are top-level (no back button needed)
+const MAIN_NAV = new Set(["/", "/quran", "/azkar", "/dua", "/tasbeeh", "/qibla", "/calendar"]);
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
 
-  const isHome = location === "/";
-  const hasSelfHeader = PAGES_WITH_OWN_HEADER.some(p => location.startsWith(p) && location !== "/quran");
-  const showTopBar = !isHome && !hasSelfHeader;
+  // Show back button ONLY on drill-down pages (e.g. /quran/1), not on main nav pages
+  const showTopBar = !MAIN_NAV.has(location);
 
   const handleBack = () => window.history.back();
 

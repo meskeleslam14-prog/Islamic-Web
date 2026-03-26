@@ -139,37 +139,40 @@ export default function Tasbeeh() {
             />
 
             {/* Inner disc */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full group-active:scale-[0.97] transition-transform duration-100">
+            <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full group-active:scale-[0.97] transition-transform duration-75">
               <div
-                className="w-52 h-52 rounded-full flex flex-col items-center justify-center"
+                className="w-52 h-52 rounded-full flex flex-col items-center justify-center gap-0"
                 style={{
                   background: "radial-gradient(circle at 38% 32%, hsl(0,0%,14%), hsl(0,0%,6%))",
-                  border: "2px solid rgba(74,222,128,0.15)",
+                  border: `2px solid ${count >= target ? "rgba(74,222,128,0.5)" : "rgba(74,222,128,0.15)"}`,
                   boxShadow: count >= target
-                    ? "0 0 40px rgba(74,222,128,0.25), inset 0 2px 0 rgba(255,255,255,0.05)"
+                    ? "0 0 50px rgba(74,222,128,0.3), inset 0 2px 0 rgba(255,255,255,0.05)"
                     : "0 8px 32px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.05)",
+                  transition: "box-shadow 0.3s, border-color 0.3s",
                 }}
               >
+                {/* Big count */}
                 <motion.span
                   key={count}
-                  initial={{ scale: 1.2, opacity: 0.6 }}
+                  initial={{ scale: 1.35, opacity: 0.5 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 18 }}
                   className={cn(
-                    "text-6xl font-bold tabular-nums leading-none",
+                    "font-bold tabular-nums leading-none",
                     count >= target ? "text-primary" : "text-foreground"
                   )}
+                  style={{ fontSize: count >= 1000 ? "3.5rem" : "5rem" }}
                 >
                   {toArabicNumerals(count)}
                 </motion.span>
-                <span className="text-muted-foreground text-xs mt-2">
-                  الهدف: {toArabicNumerals(target)}
+
+                {/* Goal label */}
+                <span className="text-muted-foreground/60 leading-none mt-1.5" style={{ fontSize: "0.72rem" }}>
+                  {count >= target
+                    ? <span className="text-primary font-bold text-xs">اكتملت ✓</span>
+                    : <>من {toArabicNumerals(target)}</>
+                  }
                 </span>
-                {count >= target && (
-                  <span className="text-primary text-xs font-bold mt-1 animate-pulse">
-                    اكتملت ✓
-                  </span>
-                )}
               </div>
             </div>
           </button>

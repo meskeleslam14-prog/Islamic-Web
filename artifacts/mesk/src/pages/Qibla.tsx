@@ -48,7 +48,8 @@ export default function Qibla() {
   const [compassHeading, setHeading]  = useState<number>(0);
   const [hasCompass, setHasCompass]   = useState(false);
   const [permError, setPermError]     = useState<string>("");
-  const [loading, setLoading]         = useState(true);
+  const [loading, setLoading]         = useState(false);   // start false — wait for user tap
+  const [asked, setAsked]             = useState(false);   // true once user tapped "allow"
   const orientationRef = useRef<((e: DeviceOrientationEvent) => void) | null>(null);
 
   const fetchCity = async (lat: number, lng: number) => {
@@ -88,7 +89,13 @@ export default function Qibla() {
     );
   }, []);
 
-  useEffect(() => { getLocation(); }, [getLocation]);
+  // Don't auto-request — wait for user to tap the allow button
+  // useEffect(() => { getLocation(); }, [getLocation]);
+
+  const handleAllow = () => {
+    setAsked(true);
+    getLocation();
+  };
 
   useEffect(() => {
     const handler = (e: DeviceOrientationEvent) => {
@@ -135,13 +142,49 @@ export default function Qibla() {
         </p>
       </div>
 
+      {/* ── Permission CTA (initial state) ── */}
+      {!asked && !loading && !permError && qiblaAngle === null && (
+        <div className="flex flex-col items-center gap-5 py-4 w-full">
+          {/* Big compass icon */}
+          <div
+            className="w-36 h-36 rounded-full flex items-center justify-center"
+            style={{
+              background: "radial-gradient(circle at 40% 35%, hsl(0,0%,14%), hsl(0,0%,7%))",
+              border: "2px solid rgba(74,222,128,0.3)",
+              boxShadow: "0 0 40px rgba(74,222,128,0.12)",
+            }}
+          >
+            <span style={{ fontSize: 64 }}>🕋</span>
+          </div>
+
+          <div className="text-center px-4">
+            <h2 className="text-lg font-bold mb-2">لتحديد اتجاه القبلة</h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              نحتاج إذنك للوصول إلى موقعك الجغرافي لحساب اتجاه القبلة بدقة من مكانك
+            </p>
+          </div>
+
+          <button
+            onClick={handleAllow}
+            className="flex items-center gap-2.5 px-8 py-3.5 bg-primary text-primary-foreground rounded-2xl text-base font-bold shadow-lg shadow-primary/25 hover:-translate-y-0.5 active:scale-95 transition-all"
+          >
+            <MapPin size={18} />
+            السماح بتحديد الموقع
+          </button>
+
+          <p className="text-xs text-muted-foreground/50 text-center px-8">
+            موقعك لن يُحفظ ولن يُشارك مع أي جهة
+          </p>
+        </div>
+      )}
+
       {/* Error */}
       {permError && (
         <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-5 text-center w-full">
           <AlertCircle size={28} className="text-destructive mx-auto mb-2" />
           <p className="text-sm text-foreground/80 mb-4">{permError}</p>
           <button
-            onClick={getLocation}
+            onClick={handleAllow}
             className="flex items-center gap-2 mx-auto px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-bold"
           >
             <RefreshCw size={15} /> إعادة المحاولة
